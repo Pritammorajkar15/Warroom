@@ -1,26 +1,308 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #04050f;
+  --bg-panel: rgba(14, 17, 42, 0.96);
+  --bg-panel-hover: rgba(18, 22, 52, 0.98);
+  --border-default: rgba(99, 102, 241, 0.32);
+  --border-alert: rgba(248, 113, 113, 0.4);
+  --border-warn: rgba(251, 191, 36, 0.3);
+  --accent-indigo: #6366f1;
+  --accent-indigo-light: #818cf8;
+  --accent-red: #f87171;
+  --accent-amber: #fbbf24;
+  --accent-green: #34d399;
+  --text-primary: #ffffff;
+  --text-secondary: #e4edff;
+  --text-muted: #c2d4f0;
+  --text-dim: #a0b8d8;
+  --font-sans: var(--font-syne);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-syne);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Base ─────────────────────────────────────── */
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-syne), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ── Panel base ───────────────────────────────── */
+.wr-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(99,102,241,0.12);
+}
+
+.wr-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(99,102,241,0.8), transparent);
+  z-index: 1;
+}
+
+.wr-panel--alert {
+  border-color: var(--border-alert);
+  box-shadow: 0 4px 24px rgba(248,113,113,0.1), inset 0 1px 0 rgba(248,113,113,0.15);
+}
+
+.wr-panel--alert::before {
+  background: linear-gradient(90deg, transparent, rgba(248,113,113,0.9), transparent);
+}
+
+.wr-panel--warn {
+  border-color: var(--border-warn);
+}
+
+.wr-panel--warn::before {
+  background: linear-gradient(90deg, transparent, rgba(251,191,36,0.5), transparent);
+}
+
+/* ── Grid background ──────────────────────────── */
+.wr-grid-bg {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(99,102,241,0.03) 0px,
+      rgba(99,102,241,0.03) 1px,
+      transparent 1px,
+      transparent 60px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(99,102,241,0.03) 0px,
+      rgba(99,102,241,0.03) 1px,
+      transparent 1px,
+      transparent 60px
+    );
+}
+
+/* ── Scanline overlay (CRT) — can cause GPU crashes on some systems; not used in layout ── */
+.wr-scanlines::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.08) 2px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Glitch animation (transform-only to avoid GPU issues on sign-in/other pages) ── */
+@keyframes glitch {
+  0% { transform: translate(0); }
+  10% { transform: translate(-2px, 1px); }
+  20% { transform: translate(2px, -1px); }
+  30% { transform: translate(-1px, 2px); }
+  40% { transform: translate(1px, -2px); }
+  50% { transform: translate(-2px, 0); }
+  60% { transform: translate(2px, 1px); }
+  70% { transform: translate(0, -1px); }
+  80% { transform: translate(-1px, 1px); }
+  90% { transform: translate(1px, 0); }
+  100% { transform: translate(0); }
+}
+
+.wr-glitch {
+  animation: glitch 0.075s linear 8;
+}
+
+/* ── Blink cursor ─────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.wr-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--accent-indigo);
+  animation: blink 1s step-end infinite;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
+/* ── Badge blink ──────────────────────────────── */
+@keyframes badge-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.wr-badge-blink {
+  animation: badge-blink 1.2s ease-in-out infinite;
+}
+
+/* ── Fade in ──────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wr-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+/* ── Alert flash ──────────────────────────────── */
+@keyframes alert-flash {
+  0%, 100% { background: rgba(248, 113, 113, 0.08); }
+  50% { background: rgba(248, 113, 113, 0.15); }
+}
+
+.wr-alert-flash {
+  animation: alert-flash 2s ease-in-out infinite;
+}
+
+/* ── Status dot pulse ─────────────────────────── */
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
+
+.wr-dot-pulse {
+  animation: dot-pulse 1.5s ease-in-out infinite;
+}
+
+/* ── Mono text ────────────────────────────────── */
+.font-mono {
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
+}
+
+/* ── Scrollbar ────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(99,102,241,0.2);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99,102,241,0.4);
+}
+
+/* ── Animated hero demo ──────────────────────── */
+@keyframes hero-cycle {
+  0%, 22% { opacity: 1; }
+  25%, 97% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ── Landing page smooth scroll ──────────────── */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ── Button base ──────────────────────────────── */
+.wr-btn {
+  font-family: var(--font-syne), system-ui, sans-serif;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.01em;
+}
+
+.wr-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wr-btn--primary {
+  background: var(--accent-indigo);
+  color: white;
+  padding: 10px 22px;
+  font-size: 15px;
+  box-shadow: 0 0 0 1px rgba(99,102,241,0.5), 0 4px 16px rgba(99,102,241,0.25);
+}
+
+.wr-btn--primary:hover:not(:disabled) {
+  background: var(--accent-indigo-light);
+  box-shadow: 0 0 0 1px rgba(129,140,248,0.6), 0 4px 24px rgba(99,102,241,0.4);
+  transform: translateY(-1px);
+}
+
+.wr-btn--danger {
+  background: rgba(248,113,113,0.12);
+  color: var(--accent-red);
+  border: 1px solid var(--border-alert);
+  padding: 10px 22px;
+  font-size: 15px;
+}
+
+.wr-btn--danger:hover:not(:disabled) {
+  background: rgba(248,113,113,0.22);
+}
+
+.wr-btn--success {
+  background: rgba(52,211,153,0.12);
+  color: var(--accent-green);
+  border: 1px solid rgba(52,211,153,0.35);
+  padding: 10px 22px;
+  font-size: 15px;
+}
+
+.wr-btn--success:hover:not(:disabled) {
+  background: rgba(52,211,153,0.22);
+}
+
+/* ── Input base ───────────────────────────────── */
+.wr-input {
+  background: rgba(4, 5, 15, 0.7);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 11px 16px;
+  font-family: var(--font-syne), system-ui, sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+}
+
+.wr-input:focus {
+  border-color: var(--accent-indigo);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+}
+
+.wr-input::placeholder {
+  color: var(--text-dim);
 }
